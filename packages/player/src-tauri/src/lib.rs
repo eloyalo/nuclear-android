@@ -24,6 +24,8 @@ pub mod profile;
 mod setup;
 pub mod stream_server;
 pub mod tls;
+#[cfg(windows)]
+mod win_mixer;
 #[cfg_attr(desktop, allow(dead_code))]
 pub mod youtube_query;
 pub mod ytdlp;
@@ -214,6 +216,9 @@ pub fn run() {
                 http_api::init_http_api(app.handle().clone());
                 discord::init_discord(app.handle().clone());
             }
+
+            #[cfg(windows)]
+            win_mixer::init_win_mixer(app.handle().clone());
 
             #[cfg(target_os = "linux")]
             maximize_for_gamescope(app);

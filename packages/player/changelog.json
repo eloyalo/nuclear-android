@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-11-16T00:00",
+    "description": "MPD server improvements. Album art, volume controls, queue updates, and more.",
+    "type": "feature",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "Integrations",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-11-13T00:00",
+    "description": "Show Nuclear's name and icon in the volume mixer on Windows.",
+    "type": "fix",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "Windows",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-11-13T00:00",
+    "description": "Shuffle without repeats.",
+    "type": "improvement",
+    "contributors": ["nukeop"],
+    "tags": [
+      {
+        "label": "Queue",
+        "color": "green"
+      }
+    ]
+  },
+  {
     "date": "2026-11-08T00:00",
     "description": "Fix lists turning into a blank card when scrolling by touch. Reordering by drag now needs a long press on touch screens.",
     "type": "fix",

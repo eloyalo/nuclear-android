@@ -4731,6 +4731,8 @@ dependencies = [
  "tower",
  "uuid 1.26.1",
  "webpki-roots",
+ "windows",
+ "windows-core",
  "zip 8.6.0",
 ]
 
