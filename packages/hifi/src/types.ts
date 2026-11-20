@@ -20,6 +20,7 @@ export type SoundProps = {
   status: SoundStatus;
   seek?: number;
   volume?: number;
+  loop?: boolean;
   preload?: HTMLAudioElement['preload'];
   crossOrigin?: ScriptHTMLAttributes<HTMLAudioElement>['crossOrigin'];
   onTimeUpdate?: (args: { position: number; duration: number }) => void;

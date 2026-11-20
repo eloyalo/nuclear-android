@@ -26,6 +26,7 @@ export const Sound: React.FC<SoundProps> = ({
   status,
   seek,
   volume,
+  loop = false,
   preload = 'auto',
   crossOrigin = '',
   onTimeUpdate,
@@ -86,6 +87,7 @@ export const Sound: React.FC<SoundProps> = ({
     <audio
       ref={audioRef}
       hidden
+      loop={loop}
       preload={preload}
       crossOrigin={crossOrigin}
       onTimeUpdate={handleTimeUpdate}

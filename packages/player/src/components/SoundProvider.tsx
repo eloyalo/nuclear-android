@@ -31,6 +31,9 @@ export const SoundProvider: FC<PropsWithChildren> = ({ children }) => {
   const crossOrigin = '' as const;
   const [volume01] = useCoreSetting<number>('playback.volume');
   const [muted] = useCoreSetting<boolean>('playback.muted');
+  const [repeatMode] = useCoreSetting<string>('playback.repeat');
+  const hasSingleItem = useQueueStore((state) => state.items.length === 1);
+  const loop = repeatMode === 'one' || (repeatMode === 'all' && hasSingleItem);
   const volumePercent = muted ? 0 : Math.round((volume01 ?? 1) * 100);
 
   useEffect(() => {
@@ -93,6 +96,7 @@ export const SoundProvider: FC<PropsWithChildren> = ({ children }) => {
           status={status}
           seek={seek}
           volume={volumePercent}
+          loop={loop}
           preload={preload}
           crossOrigin={crossOrigin}
           onTimeUpdate={handleTimeUpdate}
