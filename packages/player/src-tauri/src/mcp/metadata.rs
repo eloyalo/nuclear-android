@@ -138,9 +138,30 @@ pub fn list_methods(domain: &str) -> Result<Value, String> {
                 "unregister"
             ]
         }),
+        "Windows" => json!({
+            "domain": "Windows",
+            "description": "Registers React components, opens windows that show them, sends messages to the windows, and closes them.",
+            "methods": [
+                "register",
+                "open",
+                "send",
+                "close"
+            ]
+        }),
+        "History" => json!({
+            "domain": "History",
+            "description": "Access the listening history and stats. Get a plain-text summary (getSummary), paged plays, and top artists, albums, and tracks.",
+            "methods": [
+                "getEntries",
+                "getTopArtists",
+                "getTopAlbums",
+                "getTopTracks",
+                "getSummary"
+            ]
+        }),
         _ => {
             return Err(format!(
-                "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views."
+                "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows, History."
             ))
         }
     };
@@ -750,6 +771,92 @@ pub fn method_details(domain: &str, method: &str) -> Result<Value, String> {
             "returns": "void"
         }),
 
+        ("Windows", "register") => json!({
+            "domain": "Windows",
+            "method": "register",
+            "description": "Registers a React component for windows with this id. To replace the component, call register again with the same id. source is one TSX module. The default export of the module is the component. The props of the component are { windowId, params, currentWindow, api }. The params prop is the value passed to open. The api prop is the same API that views receive. To receive the messages from Windows.send, call currentWindow.listen(listener). It returns a function that stops the listener. To close the window from the component, call currentWindow.close(). The module can import only react, @nuclearplayer/ui, and @nuclearplayer/plugin-sdk.",
+            "params": [
+                { "name": "windowId", "type": "string" },
+                { "name": "source", "type": "WindowComponentSource" }
+            ],
+            "returns": "void"
+        }),
+        ("Windows", "open") => json!({
+            "domain": "Windows",
+            "method": "open",
+            "description": "Opens a window that shows the component registered for this id. Use request to set window options and params for the component. If a window with this id is open, nothing changes.",
+            "params": [
+                { "name": "windowId", "type": "string" },
+                { "name": "request", "type": "OpenWindowRequest" }
+            ],
+            "returns": "void"
+        }),
+        ("Windows", "send") => json!({
+            "domain": "Windows",
+            "method": "send",
+            "description": "Sends a message to the open window with this id. The component receives the message through currentWindow.listen. The message can be any JSON value. If no window with this id is open, send gives an error.",
+            "params": [
+                { "name": "windowId", "type": "string" },
+                { "name": "message", "type": "any" }
+            ],
+            "returns": "void"
+        }),
+        ("Windows", "close") => json!({
+            "domain": "Windows",
+            "method": "close",
+            "description": "Closes the open window with this id. If no window with this id is open, nothing changes.",
+            "params": [{ "name": "windowId", "type": "string" }],
+            "returns": "void"
+        }),
+
+        ("History", "getEntries") => json!({
+            "domain": "History",
+            "method": "getEntries",
+            "description": "Get a page of recorded plays (newest first) with the total play count.",
+            "params": [{ "name": "page", "type": "HistoryPageRequest" }],
+            "returns": "HistoryPage"
+        }),
+        ("History", "getTopArtists") => json!({
+            "domain": "History",
+            "method": "getTopArtists",
+            "description": "Get up to limit top artists by listening time (msPlayed descending, then name ascending) in the range.",
+            "params": [
+                { "name": "range", "type": "HistoryTimeRange" },
+                { "name": "limit", "type": "number" }
+            ],
+            "returns": "TopArtist[]"
+        }),
+        ("History", "getTopAlbums") => json!({
+            "domain": "History",
+            "method": "getTopAlbums",
+            "description": "Get up to limit top albums by listening time (msPlayed descending, then title ascending) in the range, grouped by title and primary artist and excluding tracks without an album title.",
+            "params": [
+                { "name": "range", "type": "HistoryTimeRange" },
+                { "name": "limit", "type": "number" }
+            ],
+            "returns": "TopAlbum[]"
+        }),
+        ("History", "getTopTracks") => json!({
+            "domain": "History",
+            "method": "getTopTracks",
+            "description": "Get up to limit top tracks by listening time (msPlayed descending, then title ascending) in the range.",
+            "params": [
+                { "name": "range", "type": "HistoryTimeRange" },
+                { "name": "limit", "type": "number" }
+            ],
+            "returns": "TopTrack[]"
+        }),
+        ("History", "getSummary") => json!({
+            "domain": "History",
+            "method": "getSummary",
+            "description": "Get a plain-text listening summary for a rolling period ending now (\"week\" 7d, \"month\" 30d, \"year\" 365d, or \"all\" from the start of history) with total time and up to limit (default 10) top artists, albums, and tracks—prefer this for general listening questions and use the JSON methods for structured data or custom ranges.",
+            "params": [
+                { "name": "period", "type": "\"week\" | \"month\" | \"year\" | \"all\"" },
+                { "name": "limit", "type": "number?" }
+            ],
+            "returns": "string"
+        }),
+
         _ => {
             let domain_check = list_methods(domain);
             match domain_check {
@@ -770,7 +877,7 @@ pub fn method_details(domain: &str, method: &str) -> Result<Value, String> {
                 }
                 Err(_) => {
                     return Err(format!(
-                        "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views."
+                        "Unknown domain: '{domain}'. Available domains: Queue, Playback, Metadata, Favorites, Playlists, Dashboard, Providers, Lyrics, Navigation, Views, Windows, History."
                     ));
                 }
             }
@@ -1245,12 +1352,232 @@ pub fn describe_type(type_name: &str) -> Result<Value, String> {
                 "export": { "type": "string", "optional": true, "description": "Name of the export to show on this route. If export is not set, the default export shows." }
             }
         }),
+        "OpenWindowRequest" => json!({
+            "type": "OpenWindowRequest",
+            "description": "Options and component params for a window opened with Windows.open.",
+            "fields": {
+                "options": { "type": "WindowOptions", "optional": true, "description": "Tauri window options, for example title, width, height, resizable, decorations, transparent, and alwaysOnTop." },
+                "params": { "type": "any", "optional": true, "description": "Value passed to the component in its params prop." }
+            }
+        }),
+        "WindowComponentSource" => json!({
+            "type": "WindowComponentSource",
+            "description": "TSX source string for one module. Its default export is the window component. It can import only react, @nuclearplayer/ui, and @nuclearplayer/plugin-sdk. The component receives { windowId, params, currentWindow, api }. windowId is the window ID, params comes from OpenWindowRequest, and api is the plugin API. currentWindow has send(message), listen(listener), and close(). listen returns a function that stops the listener."
+        }),
+        "WindowOptions" => window_options(),
+        "HistoryTimeRange" => json!({
+            "type": "HistoryTimeRange",
+            "description": "Inclusive time range matched against each play's start time.",
+            "fields": {
+                "from": { "type": "number", "description": "Start of the range in epoch milliseconds (inclusive)." },
+                "to": { "type": "number", "description": "End of the range in epoch milliseconds (inclusive)." }
+            }
+        }),
+        "HistoryPageRequest" => json!({
+            "type": "HistoryPageRequest",
+            "description": "Pagination parameters for History.getEntries.",
+            "fields": {
+                "limit": { "type": "number", "description": "Maximum number of plays to return in the page." },
+                "offset": { "type": "number", "description": "Number of newest plays to skip before starting the page." }
+            }
+        }),
+        "HistoryPage" => json!({
+            "type": "HistoryPage",
+            "description": "One page of listening history entries with the total play count.",
+            "fields": {
+                "items": { "type": "HistoryEntry[]", "description": "Plays in the page, newest first." },
+                "total": { "type": "number", "description": "Total number of recorded plays in the entire history." }
+            }
+        }),
+        "HistoryEntry" => json!({
+            "type": "HistoryEntry",
+            "description": "One recorded play of a track.",
+            "fields": {
+                "playId": { "type": "string", "description": "ID of the play." },
+                "title": { "type": "string", "description": "Track title." },
+                "artists": { "type": "string[]", "description": "Artist names." },
+                "albumTitle": { "type": "string | null", "description": "Album title." },
+                "durationMs": { "type": "number | null", "description": "Track length in milliseconds." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "provider": { "type": "string | null", "description": "ID of the provider that played the track." },
+                "providerId": { "type": "string | null", "description": "ID of the track at the provider." },
+                "startedAt": { "type": "number", "description": "Start time in epoch milliseconds." },
+                "msPlayed": { "type": "number", "description": "Listening time in milliseconds, without paused time." },
+                "endReason": { "type": "\"finished\" | \"skipped\" | \"stopped\" | null", "description": "How the play ended, or null if it has not ended." },
+                "endPositionMs": { "type": "number | null", "description": "Track position in milliseconds when the play ended." }
+            }
+        }),
+        "TopArtist" => json!({
+            "type": "TopArtist",
+            "description": "An artist with total active listening time and play count over a time range.",
+            "fields": {
+                "name": { "type": "string", "description": "Artist name." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "msPlayed": { "type": "number", "description": "Total active listening time in milliseconds, excluding paused time." },
+                "plays": { "type": "number", "description": "Number of plays in the range." }
+            }
+        }),
+        "TopAlbum" => json!({
+            "type": "TopAlbum",
+            "description": "An album with total active listening time and play count over a time range.",
+            "fields": {
+                "title": { "type": "string", "description": "Album title." },
+                "artist": { "type": "string", "description": "Name of the first credited artist." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "msPlayed": { "type": "number", "description": "Total active listening time in milliseconds, excluding paused time." },
+                "plays": { "type": "number", "description": "Number of track plays in the range." }
+            }
+        }),
+        "TopTrack" => json!({
+            "type": "TopTrack",
+            "description": "A track with total active listening time and play count over a time range.",
+            "fields": {
+                "title": { "type": "string", "description": "Track title." },
+                "artists": { "type": "string[]", "description": "Artist names." },
+                "artworkUrl": { "type": "string | null", "description": "Artwork URL." },
+                "msPlayed": { "type": "number", "description": "Total active listening time in milliseconds, excluding paused time." },
+                "plays": { "type": "number", "description": "Number of plays in the range." }
+            }
+        }),
         _ => {
             return Err(format!(
-                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute."
+                "Unknown type: '{type_name}'. Available types: ProviderRef, ArtistCredit, Artwork, ArtworkSet, ArtistRef, AlbumRef, TrackRef, LocalFileInfo, Stream, StreamCandidate, Track, QueueItem, Queue, PlayOrder, PlaylistRef, PlaylistItem, Playlist, PlaylistIndexEntry, PlaylistFolder, SearchParams, SearchResults, Album, ReleaseDate, ArtistBio, ArtistSocialStats, PlaybackState, FavoriteEntry, AttributedResult, StreamResolutionResult, ProviderDescriptor, YtdlpSearchResult, YtdlpStreamInfo, QueueItemStateUpdate, AttributedLyrics, Lyrics, LyricsMetadata, LyricsVocalist, LyricsSection, LyricsLine, LyricsSegment, LineAnnotation, NavigationLocation, RawViewDefinition, RawViewRoute, OpenWindowRequest, WindowComponentSource, WindowOptions, HistoryTimeRange, HistoryPageRequest, HistoryPage, HistoryEntry, TopArtist, TopAlbum, TopTrack."
             ))
         }
     };
 
     Ok(result)
+}
+
+fn window_options() -> Value {
+    let size_and_position = json!({
+        "center": { "type": "boolean", "optional": true, "description": "Center the window on the screen." },
+        "x": { "type": "number", "optional": true, "description": "Initial distance from the left edge of the screen. Applies only when y is set." },
+        "y": { "type": "number", "optional": true, "description": "Initial distance from the top edge of the screen. Applies only when x is set." },
+        "width": { "type": "number", "optional": true, "description": "Initial width." },
+        "height": { "type": "number", "optional": true, "description": "Initial height." },
+        "minWidth": { "type": "number", "optional": true, "description": "Minimum width. Applies only when minHeight is set." },
+        "minHeight": { "type": "number", "optional": true, "description": "Minimum height. Applies only when minWidth is set." },
+        "maxWidth": { "type": "number", "optional": true, "description": "Maximum width. Applies only when maxHeight is set." },
+        "maxHeight": { "type": "number", "optional": true, "description": "Maximum height. Applies only when maxWidth is set." },
+        "preventOverflow": { "type": "boolean | { width: number, height: number }", "optional": true, "description": "Keep the new window inside the monitor work area on creation. An object sets a margin." }
+    });
+    let behavior = json!({
+        "title": { "type": "string", "optional": true, "description": "Window title." },
+        "resizable": { "type": "boolean", "optional": true },
+        "fullscreen": { "type": "boolean", "optional": true },
+        "focus": { "type": "boolean", "optional": true, "description": "Focus the window when it opens." },
+        "focusable": { "type": "boolean", "optional": true },
+        "transparent": { "type": "boolean", "optional": true },
+        "maximized": { "type": "boolean", "optional": true, "description": "Open the window maximized." },
+        "visible": { "type": "boolean", "optional": true, "description": "Show the window immediately when it opens." },
+        "decorations": { "type": "boolean", "optional": true, "description": "Show the window borders and title bar." },
+        "alwaysOnTop": { "type": "boolean", "optional": true },
+        "alwaysOnBottom": { "type": "boolean", "optional": true },
+        "contentProtected": { "type": "boolean", "optional": true, "description": "Stop other apps from capturing the window contents." },
+        "skipTaskbar": { "type": "boolean", "optional": true, "description": "Do not show the window in the taskbar." },
+        "maximizable": { "type": "boolean", "optional": true, "description": "Enable the native maximize button. Defaults to true." },
+        "minimizable": { "type": "boolean", "optional": true, "description": "Enable the native minimize button. Defaults to true." },
+        "closable": { "type": "boolean", "optional": true, "description": "Enable the native close button. Defaults to true." },
+        "javascriptDisabled": { "type": "boolean", "optional": true }
+    });
+    let platform_specific = json!({
+        "noRedirectionBitmap": { "type": "boolean", "optional": true, "description": "Windows only. Stops a white flash before a transparent window renders." },
+        "shadow": { "type": "boolean", "optional": true, "description": "Show a window shadow. Not supported on Linux." },
+        "theme": { "type": "\"light\" | \"dark\"", "optional": true, "description": "Initial window theme. Defaults to the system theme. Windows and macOS only." },
+        "titleBarStyle": { "type": "\"visible\" | \"transparent\" | \"overlay\"", "optional": true, "description": "Style of the title bar. macOS only." },
+        "trafficLightPosition": { "type": "{ x: number, y: number }", "optional": true, "description": "Position of the window controls on macOS. Needs titleBarStyle \"overlay\" and decorations true." },
+        "hiddenTitle": { "type": "boolean", "optional": true, "description": "Hide the window title. macOS only." },
+        "tabbingIdentifier": { "type": "string", "optional": true, "description": "Group windows with the same identifier into tabs. macOS only." },
+        "visibleOnAllWorkspaces": { "type": "boolean", "optional": true, "description": "Show the window on all workspaces. Not supported on Windows." },
+        "windowEffects": { "type": "{ effects: string[], state?: string, radius?: number, color?: string | number[], interactive?: boolean }", "optional": true, "description": "Native window effects, such as mica, acrylic, or blur. Needs transparent true. Not supported on Linux." },
+        "backgroundColor": { "type": "string | [number, number, number] | [number, number, number, number] | { red: number, green: number, blue: number, alpha: number }", "optional": true, "description": "Window background color. Windows ignores the alpha channel." },
+        "backgroundThrottling": { "type": "\"disabled\" | \"throttle\" | \"suspend\"", "optional": true, "description": "Webview throttling when the window is in the background. macOS only." },
+        "allowLinkPreview": { "type": "boolean", "optional": true, "description": "Show a link preview on a long press. macOS only." },
+        "scrollBarStyle": { "type": "\"default\" | \"fluentOverlay\"", "optional": true, "description": "Native scrollbar style. fluentOverlay is Windows only." }
+    });
+
+    let mut fields = serde_json::Map::new();
+    for group in [size_and_position, behavior, platform_specific] {
+        if let Value::Object(group_fields) = group {
+            fields.extend(group_fields);
+        }
+    }
+
+    json!({
+        "type": "WindowOptions",
+        "description": "Tauri window options for a window opened with Windows.open. All fields are optional. Sizes and positions are in logical pixels.",
+        "fields": fields
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::*;
+
+    const DOMAINS: [&str; 12] = [
+        "Queue",
+        "Playback",
+        "Metadata",
+        "Favorites",
+        "Playlists",
+        "Dashboard",
+        "Providers",
+        "Lyrics",
+        "Navigation",
+        "Views",
+        "Windows",
+        "History",
+    ];
+    const BUILT_IN_TYPES: [&str; 1] = ["Record"];
+
+    fn type_names(type_expression: &str) -> Vec<String> {
+        type_expression
+            .split(|character: char| !character.is_ascii_alphanumeric())
+            .filter(|word| word.starts_with(|first: char| first.is_ascii_uppercase()))
+            .filter(|word| !BUILT_IN_TYPES.contains(word))
+            .map(str::to_string)
+            .collect()
+    }
+
+    fn types_named_by_methods() -> Vec<String> {
+        let mut names = Vec::new();
+        for domain in DOMAINS {
+            let methods = list_methods(domain).unwrap()["methods"].clone();
+            for method in methods.as_array().unwrap() {
+                let details = method_details(domain, method.as_str().unwrap()).unwrap();
+                for param in details["params"].as_array().unwrap() {
+                    names.extend(type_names(param["type"].as_str().unwrap()));
+                }
+                names.extend(type_names(details["returns"].as_str().unwrap()));
+            }
+        }
+        names
+    }
+
+    #[test]
+    fn describes_every_type_that_a_method_or_type_refers_to() {
+        let mut pending = types_named_by_methods();
+        let mut seen = BTreeSet::new();
+        let mut unknown = BTreeSet::new();
+
+        while let Some(name) = pending.pop() {
+            if !seen.insert(name.clone()) {
+                continue;
+            }
+            let Ok(description) = describe_type(&name) else {
+                unknown.insert(name);
+                continue;
+            };
+            if let Some(fields) = description["fields"].as_object() {
+                for field in fields.values() {
+                    pending.extend(type_names(field["type"].as_str().unwrap()));
+                }
+            }
+        }
+
+        assert_eq!(unknown, BTreeSet::<String>::new());
+    }
 }

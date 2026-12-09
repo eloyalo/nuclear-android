@@ -30,6 +30,7 @@ pub mod tls;
 mod win_mixer;
 #[cfg_attr(desktop, allow(dead_code))]
 pub mod youtube_query;
+pub mod windows;
 pub mod ytdlp;
 // yt-dlp is shipped as a downloaded binary, which Android doesn't allow us to
 // execute. See ANDROID_PORT.md 3.1 for the replacement plan.
@@ -55,7 +56,9 @@ fn maximize_for_gamescope(app: &tauri::App) {
 
 #[cfg(desktop)]
 fn typescript_export_config() -> specta_typescript::Typescript {
-    specta_typescript::Typescript::default().header("/* eslint-disable */")
+    specta_typescript::Typescript::default().header(
+        "import type { WindowOptions } from '@tauri-apps/api/window';",
+    )
 }
 
 // MPD, MCP, the local HTTP API and Discord presence are desktop integrations;
@@ -95,7 +98,9 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         history::commands::history_first_play_at,
         history::commands::history_top_artists,
         history::commands::history_top_albums,
-        history::commands::history_top_tracks
+        history::commands::history_top_tracks,
+        windows::windows_prepare,
+        windows::windows_close
     ])
 }
 
@@ -127,6 +132,8 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         history::commands::history_top_artists,
         history::commands::history_top_albums,
         history::commands::history_top_tracks,
+        windows::windows_prepare,
+        windows::windows_close,
         media_session::media_session_update,
         media_session::media_session_clear
     ])
@@ -174,6 +181,7 @@ pub fn run() {
     {
         builder = builder.plugin(
             tauri_plugin_window_state::Builder::default()
+                .with_filter(|label| label == "main")
                 .with_state_flags(
                     tauri_plugin_window_state::StateFlags::all()
                         .difference(tauri_plugin_window_state::StateFlags::VISIBLE),
@@ -199,7 +207,9 @@ pub fn run() {
     builder
         .invoke_handler(specta_builder.invoke_handler())
         .manage(profile::DefaultIdentifier(default_identifier))
+        .manage(windows::WaitingWindow::default())
         .setup(move |app| {
+            windows::build_main_window(app.handle())?;
             if let Some(name) = &profile {
                 log::info!("Using profile {name}");
             }

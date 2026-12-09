@@ -4,6 +4,7 @@ import { dashboardHost } from '../../services/dashboardHost';
 import { discoveryHost } from '../../services/discoveryHost';
 import { eventBus } from '../../services/eventBus';
 import { favoritesHost } from '../../services/favoritesHost';
+import { historyHost } from '../../services/historyHost';
 import { httpHost } from '../../services/httpHost';
 import { createLoggerHost } from '../../services/loggerHost';
 import { lyricsHost } from '../../services/lyricsHost';
@@ -18,6 +19,7 @@ import { shellHost } from '../../services/shellHost';
 import { streamingHost } from '../../services/streamingHost';
 import { createViewsHost } from '../../services/viewsHost';
 import { widgetRegistry } from '../../services/widgetRegistry';
+import { createWindowsHost } from '../../services/windows/windowsHost';
 import { ytdlpHost } from '../../services/ytdlpHost';
 
 export const createPluginAPI = (
@@ -42,6 +44,8 @@ export const createPluginAPI = (
     lyricsHost,
     navigationHost,
     viewsHost: createViewsHost(pluginId, displayName, () => api),
+    windowsHost: createWindowsHost(pluginId, () => api),
+    historyHost,
     widgetRegistry,
     pluginId,
     loggerHost: createLoggerHost(pluginId),

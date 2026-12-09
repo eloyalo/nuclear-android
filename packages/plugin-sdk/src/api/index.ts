@@ -2,6 +2,7 @@ import type { DashboardHost } from '../types/dashboard';
 import type { DiscoveryHost } from '../types/discovery';
 import type { EventsHost } from '../types/events';
 import type { FavoritesHost } from '../types/favorites';
+import type { HistoryHost } from '../types/history';
 import type { HttpHost } from '../types/http';
 import type { LoggerHost } from '../types/logger';
 import type { LyricsHost } from '../types/lyrics';
@@ -15,11 +16,13 @@ import type { SettingsHost, WidgetRegistry } from '../types/settings';
 import type { ShellHost } from '../types/shell';
 import type { StreamingHost } from '../types/streaming';
 import type { ViewsHost } from '../types/views';
+import type { WindowsHost } from '../types/windows';
 import type { YtdlpHost } from '../types/ytdlp';
 import { DashboardAPI } from './dashboard';
 import { DiscoveryAPI } from './discovery';
 import { EventsAPI } from './events';
 import { FavoritesAPI } from './favorites';
+import { HistoryAPI } from './history';
 import { HttpAPI } from './http';
 import { LoggerAPI } from './logger';
 import { LyricsAPI } from './lyrics';
@@ -33,6 +36,7 @@ import { Settings } from './settings';
 import { ShellAPI } from './shell';
 import { StreamingAPI } from './streaming';
 import { ViewsAPI } from './views';
+import { WindowsAPI } from './windows';
 import { YtdlpAPI } from './ytdlp';
 
 export class NuclearAPI {
@@ -54,6 +58,8 @@ export class NuclearAPI {
   readonly Lyrics: LyricsAPI;
   readonly Navigation: NavigationAPI;
   readonly Views: ViewsAPI;
+  readonly Windows: WindowsAPI;
+  readonly History: HistoryAPI;
 
   constructor(opts?: {
     settingsHost?: SettingsHost;
@@ -74,6 +80,8 @@ export class NuclearAPI {
     lyricsHost?: LyricsHost;
     navigationHost?: NavigationHost;
     viewsHost?: ViewsHost;
+    windowsHost?: WindowsHost;
+    historyHost?: HistoryHost;
     widgetRegistry?: WidgetRegistry;
     pluginId?: string;
   }) {
@@ -99,6 +107,8 @@ export class NuclearAPI {
     this.Lyrics = new LyricsAPI(opts?.lyricsHost);
     this.Navigation = new NavigationAPI(opts?.navigationHost);
     this.Views = new ViewsAPI(opts?.viewsHost);
+    this.Windows = new WindowsAPI(opts?.windowsHost);
+    this.History = new HistoryAPI(opts?.historyHost);
   }
 }
 

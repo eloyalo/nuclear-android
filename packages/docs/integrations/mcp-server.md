@@ -87,7 +87,7 @@ Lists available methods in a domain.
 
 | Parameter | Type   | Required | Description                                                                                                            |
 | --------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `domain`  | string | yes      | One of: `Queue`, `Playback`, `Metadata`, `Favorites`, `Playlists`, `Dashboard`, `Providers`, `Lyrics`, `Navigation`, `Views`. |
+| `domain`  | string | yes      | One of: `Queue`, `Playback`, `Metadata`, `Favorites`, `Playlists`, `Dashboard`, `Providers`, `Lyrics`, `Navigation`, `Views`, `Windows`, `History`. |
 
 Returns the method names and short descriptions for that domain.
 
@@ -180,10 +180,73 @@ Example: to add a view with two pages, send this input to the `call` tool:
 
 To remove the view, call `Views.unregister` with the input `{ "id": "hello" }`.
 
-## Agent skill
+## Windows from MCP clients
 
-If your AI tool supports skills (like Claude Code), you can install one that teaches the agent how to use Nuclear's MCP tools, including the discovery workflow, common recipes, and the full API reference.
+To register a component for an extra desktop window, call `Windows.register` with `windowId` and `source`. `source` is one TSX module whose default export is the window component.
 
-[Download nuclear-mcp.zip](../.gitbook/assets/nuclear-mcp.zip)
+The props of the component are `{ windowId, params, currentWindow, api }`. The module can import only these packages:
 
-Unzip it into your skills directory (e.g. `~/.claude/skills/`) and the agent will pick it up automatically.
+* `react`
+* `@nuclearplayer/ui`
+* `@nuclearplayer/plugin-sdk`
+
+To open the registered window, call `Windows.open(windowId, request)` with optional `options` and `params` inside `request`. To send a message to an open window, call `Windows.send(windowId, message)`. To close an open window, call `Windows.close(windowId)`.
+
+Nuclear keeps windows from MCP clients under the plugin ID `bridge` and does not save them. For more information, see [Windows](../plugins/windows.md).
+
+Example: to register and open a window that shows a message, send these inputs to the `call` tool:
+
+{% code overflow="wrap" %}
+```json
+{
+  "method": "Windows.register",
+  "params": {
+    "windowId": "status",
+    "source": "import { useEffect, useState } from 'react';\nexport default function Status({ params, currentWindow }) {\n  const [text, setText] = useState(params.initialText);\n  useEffect(() => currentWindow.listen(setText), [currentWindow]);\n  return <div className=\"p-4 text-sm\">{text}</div>;\n}"
+  }
+}
+```
+{% endcode %}
+
+{% code overflow="wrap" %}
+```json
+{
+  "method": "Windows.open",
+  "params": {
+    "windowId": "status",
+    "request": {
+      "options": { "title": "Status", "width": 320, "height": 140 },
+      "params": { "initialText": "Ready" }
+    }
+  }
+}
+```
+{% endcode %}
+
+## Agent skills
+
+The Nuclear MCP server serves six agent skills through the MCP Skills Extension. Clients that support this extension load the skills automatically with no manual setup.
+
+Supported clients (see the [MCP client matrix](https://modelcontextprotocol.io/extensions/client-matrix) for current support):
+
+* **Claude Code**: Skills appear as `nuclear:<skill>`.
+* **VS Code Copilot**: Supported.
+* **Claude on the web**: Supported.
+* **OpenCode**: Supported behind an experimental flag.
+* **Claude Desktop**: Not supported.
+
+### Available skills
+
+* `nuclear`: Core guide for the MCP tools, discovery workflow, data types, and music providers.
+* `nuclear-playback`: Control audio playback and edit the queue.
+* `nuclear-library`: Create and organize playlists and folders, and manage favorite tracks, albums, and artists.
+* `nuclear-history`: Read listening history, top artists, albums, and tracks, and plain-text listening summaries.
+* `nuclear-discover`: Search for music, get artist and album details, browse charts and new releases, and get track lyrics.
+* `nuclear-ui`: Navigate pages, add custom sidebar views, and control extra desktop windows.
+
+### Manual installation
+
+For clients that do not support the MCP Skills Extension, install the skills manually:
+
+1. Download [nuclear-skills.zip](https://github.com/nukeop/nuclear/releases/latest/download/nuclear-skills.zip).
+2. Unzip the archive into your client's skills directory (for example, `~/.claude/skills/`).

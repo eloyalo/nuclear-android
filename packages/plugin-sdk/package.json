@@ -1,6 +1,6 @@
 {
   "name": "@nuclearplayer/plugin-sdk",
-  "version": "2.10.0",
+  "version": "2.12.0",
   "description": "Plugin SDK for Nuclear music player",
   "type": "module",
   "main": "./src/index.ts",
@@ -27,14 +27,13 @@
     "test": "vitest --run",
     "test:watch": "vitest",
     "test:coverage": "vitest --run --coverage",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "clean": "rm -rf dist build .turbo node_modules/.vite"
   },
   "dependencies": {
     "@nuclearplayer/model": "workspace:*",
     "@nuclearplayer/ui": "workspace:*",
+    "@tauri-apps/api": "^2.12.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.542.0",
@@ -43,7 +42,6 @@
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.51.1",
-    "@nuclearplayer/eslint-config": "workspace:*",
     "@nuclearplayer/tailwind-config": "workspace:*",
     "@tailwindcss/vite": "^4.1.11",
     "@testing-library/jest-dom": "^7.0.0",

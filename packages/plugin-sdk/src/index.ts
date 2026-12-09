@@ -3,6 +3,7 @@ export { DashboardAPI } from './api/dashboard';
 export { DiscoveryAPI } from './api/discovery';
 export { EventsAPI } from './api/events';
 export { FavoritesAPI } from './api/favorites';
+export { HistoryAPI } from './api/history';
 export { HttpAPI } from './api/http';
 export { LoggerAPI } from './api/logger';
 export { LyricsAPI } from './api/lyrics';
@@ -11,6 +12,7 @@ export { PlaybackAPI } from './api/playback';
 export { PlaylistsAPI } from './api/playlists';
 export { ShellAPI } from './api/shell';
 export { ViewsAPI } from './api/views';
+export { WindowsAPI } from './api/windows';
 export { YtdlpAPI } from './api/ytdlp';
 export type {
   FetchFunction,
@@ -43,6 +45,8 @@ export * from './types/discovery';
 export * from './types/events';
 export * from './types/shell';
 export * from './types/views';
+export * from './types/windows';
+export * from './types/history';
 export type {
   ProvidersHost,
   ProviderKind,
