@@ -20,7 +20,6 @@ import { loadMarketplaceThemes } from './services/marketplaceThemeDirService';
 import { initMcpHandler } from './services/mcp';
 import { initMediaSessionHandler } from './services/mediaSessionHandler';
 import { initMpdHandler } from './services/mpd';
-import { initNextTrackPreparation } from './services/nextTrackPreparation';
 import { initPlaybackEventBridge } from './services/playbackEventBridge';
 import { hydratePluginsFromRegistry } from './services/plugins/pluginBootstrap';
 import { initializeFavoritesStore } from './stores/favoritesStore';
@@ -74,7 +73,6 @@ export const initPlayerApp = async (
     .then(skipOnMobile(initDiscordHandler))
     .then(() => initPlaybackEventBridge())
     .then(() => (isAndroid() ? initMediaSessionHandler() : undefined))
-    .then(() => initNextTrackPreparation())
     .then(() => initFailedTrackSkipper())
     .then(() => initHistoryService())
     .then(() => initLanguage())
